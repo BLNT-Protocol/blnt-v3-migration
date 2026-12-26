@@ -54,6 +54,17 @@ require_command() {
     command -v "$1" >/dev/null 2>&1 || die "required command not found: $1"
 }
 
+validate_stellar_cli_version() {
+    local version_text version_line version
+
+    version_text="$(stellar --version)"
+    version_line="${version_text%%$'\n'*}"
+    version="${version_line#stellar }"
+    version="${version%% *}"
+    [[ "${version}" == "28.1.0" ]] ||
+        die "Stellar CLI version 28.1.0 is required; found ${version_line}"
+}
+
 require_contract_id() {
     local value="$1" label="$2"
     [[ "${value}" =~ ^C[A-Z2-7]{55}$ ]] || die "invalid ${label}: ${value}"
@@ -709,6 +720,7 @@ main() {
     require_command date
     require_command jq
     require_command stellar
+    validate_stellar_cli_version
     require_positive_integer "${INCLUSION_FEE}" "BLEND_KEEPER_INCLUSION_FEE"
     require_positive_integer "${INTERVAL_SECONDS}" "BLEND_KEEPER_INTERVAL_SECONDS"
     require_positive_integer \

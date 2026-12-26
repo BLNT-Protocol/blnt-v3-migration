@@ -47,10 +47,16 @@ test-v2-positions-survive-migration: verify-deployed-artifacts build-v3
 		--test v2_positions_survive_migration \
 		--locked
 
-test-all: test check-v3 test-emissions-keeper-recovery
+test-all: test check-v3 test-emissions-keeper-recovery test-stellar-cli-version test-fixture-oracle-refresh-prerequisites
 
 test-emissions-keeper-recovery:
 	bash scripts/test-emissions-keeper-recovery.sh
+
+test-stellar-cli-version:
+	bash scripts/test-stellar-cli-version.sh
+
+test-fixture-oracle-refresh-prerequisites:
+	bash scripts/test-fixture-oracle-refresh-prerequisites.sh
 
 dual-emitter-plan:
 	bash scripts/dual-emitter-deployment.sh plan

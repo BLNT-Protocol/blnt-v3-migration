@@ -225,7 +225,7 @@ validate_comet_v1_1_artifact() {
 }
 
 validate_tools() {
-    local version_text version_line version major
+    local version_text version_line version
 
     require_command cargo
     require_command curl
@@ -238,9 +238,9 @@ validate_tools() {
     version_text="$(stellar --version)"
     version_line="${version_text%%$'\n'*}"
     version="${version_line#stellar }"
-    major="${version%%.*}"
-    [[ "${major}" == "27" ]] ||
-        die "Stellar CLI major version 27 is required; found ${version_line}"
+    version="${version%% *}"
+    [[ "${version}" == "28.1.0" ]] ||
+        die "Stellar CLI version 28.1.0 is required; found ${version_line}"
 }
 
 validate_source_provenance() {
@@ -690,11 +690,10 @@ invoke_transaction_as() {
         -- "${function_name}" "$@"
 }
 
-# SAC clawback events can trigger a Stellar CLI 27 display panic after a
-# successful submission because the native event's asset string is decoded
-# against the invoking contract's typed event schema. Quiet mode reduces that
-# presentation path; scenario callers additionally confirm custody before
-# accepting any nonzero CLI exit.
+# SAC clawback events can trigger a post-submission display panic when the
+# native event's asset string is decoded against the invoking contract's typed
+# event schema. Quiet mode reduces that presentation path; scenario callers
+# additionally confirm custody before accepting any nonzero CLI exit.
 invoke_transaction_quiet_as() {
     local label="$1" source_identity="$2" contract_id="$3" function_name="$4"
     shift 4
@@ -1112,9 +1111,13 @@ fixture_price_series() {
         ]'
 }
 
-require_modeled_pool_support() {
+require_modeled_pool_fixture() {
     [[ -s "${MODELED_POOLS_FIXTURE}" ]] ||
         die "modeled-pool fixture is missing: ${MODELED_POOLS_FIXTURE}"
+}
+
+require_modeled_pool_support() {
+    require_modeled_pool_fixture
     [[ -s "${V3_TEST_SEP40_ORACLE_WASM}" ]] ||
         die "test lending-oracle WASM is missing: ${V3_TEST_SEP40_ORACLE_WASM}"
 }
@@ -2864,9 +2867,13 @@ ${NETWORK_LABEL} modeled pools verified
 EOF
 }
 
-require_reserve_loss_support() {
+require_reserve_loss_fixture() {
     [[ -s "${RESERVE_LOSS_FIXTURE}" ]] ||
         die "reserve-loss fixture is missing: ${RESERVE_LOSS_FIXTURE}"
+}
+
+require_reserve_loss_support() {
+    require_reserve_loss_fixture
     [[ -s "${V3_TEST_SEP40_ORACLE_WASM}" ]] ||
         die "test lending-oracle WASM is missing: ${V3_TEST_SEP40_ORACLE_WASM}"
 }

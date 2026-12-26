@@ -73,6 +73,18 @@ require_command() {
     command -v "$1" >/dev/null 2>&1 || die "required command not found: $1"
 }
 
+validate_stellar_cli_version() {
+    local version_text version_line version
+
+    require_command stellar
+    version_text="$(stellar --version)"
+    version_line="${version_text%%$'\n'*}"
+    version="${version_line#stellar }"
+    version="${version%% *}"
+    [[ "${version}" == "28.1.0" ]] ||
+        die "Stellar CLI version 28.1.0 is required; found ${version_line}"
+}
+
 sha256_file() {
     local value
     value="$(shasum -a 256 "$1")"
@@ -450,9 +462,7 @@ validate_release() {
     require_command git
     require_command jq
     require_command shasum
-    require_command stellar
-    [[ "$(stellar --version | head -1)" == stellar\ 27.* ]] ||
-        die "Stellar CLI major version 27 is required"
+    validate_stellar_cli_version
     actual_hash="$(sha256_file "${COMET_WASM}")"
     [[ "${actual_hash}" == "${COMET_SHA256}" ]] ||
         die "embedded Comet WASM hash ${actual_hash} does not match ${COMET_SHA256}"
@@ -857,6 +867,7 @@ deploy() {
 }
 
 status() {
+    validate_stellar_cli_version
     load_state
     cat <<EOF
 Mainnet canonical Comet V1.1 deployment

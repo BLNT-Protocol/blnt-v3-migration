@@ -22,6 +22,17 @@ require_command() {
     command -v "$1" >/dev/null 2>&1 || die "required command not found: $1"
 }
 
+validate_stellar_cli_version() {
+    local version_text version_line version
+
+    version_text="$(stellar --version)"
+    version_line="${version_text%%$'\n'*}"
+    version="${version_line#stellar }"
+    version="${version%% *}"
+    [[ "${version}" == "28.1.0" ]] ||
+        die "Stellar CLI version 28.1.0 is required; found ${version_line}"
+}
+
 plan_value() {
     jq -er "$1" "${PLAN_FILE}"
 }
@@ -259,6 +270,7 @@ validate_command() {
     for command in curl git jq shasum stellar; do
         require_command "${command}"
     done
+    validate_stellar_cli_version
     validate_manifest
     validate_local_keys
     validate_source_pins

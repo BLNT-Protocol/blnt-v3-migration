@@ -728,19 +728,19 @@ v3_only_refresh_oracles() {
     validate_tools
     require_network
     load_state
-    require_modeled_pool_support
+    require_modeled_pool_fixture
     for model in fixed custom; do
         oracle="$(state_value "$(modeled_oracle_state_key v3 "${model}")")" || return
         seed_modeled_sep40_oracle v3 "${model}" "${oracle}" || return
     done
     reserve_loss_oracle="$(state_optional reserve_loss_oracle)"
     if [[ -n "${reserve_loss_oracle}" ]]; then
-        require_reserve_loss_support
+        require_reserve_loss_fixture
         seed_reserve_loss_oracle "${reserve_loss_oracle}" || return
     fi
     sep41_oracle="$(state_optional sep41_pool_oracle)"
     if [[ -n "${sep41_oracle}" ]]; then
-        require_sep41_pool_support
+        require_sep41_pool_fixture
         seed_sep41_oracle "${sep41_oracle}" || return
     fi
     state_set "modeled_oracles_refreshed_at" \

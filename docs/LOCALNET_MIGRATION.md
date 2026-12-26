@@ -81,7 +81,7 @@ allocation remains undistributed in this deployment.
 
 ## Prerequisites
 
-- Stellar CLI 27
+- Stellar CLI 28.1.0
 - Docker with a running daemon
 - Rust 1.81 and 1.91.1 toolchains configured by the repository
 - `jq`, `make`, and `shasum`
